@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+data/blobs/*.json
+backend/model.pkl
+dataset/profiles.csv
+coverage/
+artifacts/
+cache/

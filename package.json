@@ -1,0 +1,30 @@
+{
+  "name": "fake-profile-detector",
+  "version": "2.0.0",
+  "description": "AI-assisted fake profile detection with blockchain verification",
+  "main": "server.js",
+  "scripts": {
+    "hardhat": "hardhat",
+    "node": "hardhat node",
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "test": "hardhat test",
+    "backend": "cd backend && python app.py",
+    "frontend": "npx serve frontend -p 3001",
+    "demo": "bash scripts/run_demo.sh"
+  },
+  "keywords": ["blockchain", "ai", "fake-profile", "verification"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "express": "^5.1.0",
+    "mongoose": "^8.15.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0",
+    "dotenv": "^16.4.5",
+    "serve": "^14.2.0"
+  }
+}

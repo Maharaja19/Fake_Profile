@@ -1,0 +1,25 @@
+<!-- views/signup.html -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/><title>Signup</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <div class="container">
+    <h2>Signup</h2>
+    <div class="card">
+      <input id="username" placeholder="username"/>
+      <input id="followers" placeholder="followers" value="0"/>
+      <input id="following" placeholder="following" value="0"/>
+      <input id="posts" placeholder="posts" value="0"/>
+      <input id="age_days" placeholder="profile age (days)" value="1"/>
+      <textarea id="bio" placeholder="bio"></textarea>
+      <button id="create">Create</button>
+    </div>
+    <div class="card"><a href="/">Back</a></div>
+  </div>
+<script>
+document.getElementById("create").onclick = () => {
+  alert("In prototype, account is created locally. Use Verifier to check profile.");
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fake Profile Detector - AI + Blockchain Verification</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 24px 32px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .card-icon.ai { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    .card-icon.blockchain { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+    .card-icon.feed { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+
+    .card-title { font-size: 20px; font-weight: 600; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+    
+    input, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    button {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button.primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    button.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4); }
+    button.secondary { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+    button.danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+    }
+
+    .result-box.success { background: rgba(16, 185, 129, 0.1); border-color: var(--success); }
+    .result-box.error { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); }
+
+    .prediction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .prediction-badge.real { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .prediction-badge.fake { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+    .confidence-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--warning));
+      transition: width 0.5s ease;
+    }
+
+    .feature-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin: 6px 0;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .hash-display {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 8px;
+      word-break: break-all;
+      margin: 8px 0;
+    }
+
+    .timeline { position: relative; padding-left: 30px; margin-top: 16px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 12px;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--card-bg);
+    }
+
+    .post-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .alert-info {
+      background: rgba(99, 102, 241, 0.1);
+      border-left: 4px solid var(--primary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.on-chain {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🔍 Fake Profile Detector</h1>
+        <div style="font-size: 14px; color: var(--text-light);">AI-Powered Verification with Blockchain Immutability</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 12px; color: var(--text-light);">Network Status</div>
+        <div id="networkStatus" class="status-badge on-chain">● Connected</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Profile Input -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon ai">🤖</div>
+            <div class="card-title">Profile Analysis</div>
+          </div>
+
+          <form id="profileForm">
+            <div class="form-group">
+              <label for="username">Username *</label>
+              <input type="text" id="username" placeholder="@johndoe" required value="alice_crypto">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="followers">Followers</label>
+                <input type="number" id="followers" value="250" min="0">
+              </div>
+              <div class="form-group">
+                <label for="following">Following</label>
+                <input type="number" id="following" value="200" min="0">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="posts">Posts</label>
+                <input type="number" id="posts" value="50" min="0">
+              </div>
+              <div class="form-group">
+                <label for="age_days">Account Age (days)</label>
+                <input type="number" id="age_days" value="365" min="1">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bio">Bio</label>
+              <textarea id="bio">Software developer | Coffee enthusiast | Travel lover</textarea>
+            </div>
+
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="has_avatar" checked style="width: auto;">
+                Has Profile Avatar
+              </label>
+            </div>
+
+            <button type="submit" class="primary" id="issueBtn">
+              ✨ Issue & Record on Blockchain
+            </button>
+          </form>
+
+          <div id="issueResult"></div>
+        </div>
+
+        <!-- Verification -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon blockchain">⛓️</div>
+            <div class="card-title">Verify Profile</div>
+          </div>
+
+          <div class="form-group">
+            <label for="verifyId">Profile ID</label>
+            <input type="text" id="verifyId" placeholder="Enter profile ID">
+          </div>
+
+          <button onclick="verifyProfile()" class="secondary" id="verifyBtn" style="margin-bottom: 12px;">
+            🔍 Verify on Blockchain
+          </button>
+
+          <button onclick="tamperDemo()" class="danger" id="tamperBtn">
+            ⚠️ Tamper Demo
+          </button>
+
+          <div id="verifyResult"></div>
+        </div>
+
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Social Feed -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon feed">📱</div>
+            <div class="card-title">Social Feed</div>
+          </div>
+
+          <div id="feedContainer"></div>
+        </div>
+
+        <!-- Info -->
+        <div class="card">
+          <div class="card-header">
+            <div style="font-size: 20px; font-weight: 600;">ℹ️ How It Works</div>
+          </div>
+
+          <div style="font-size: 14px; line-height: 1.8; color: var(--text-light);">
+            <div style="margin-bottom: 16px;">
+              <strong style="color: var(--text);">1. AI Analysis:</strong><br>
+              ML model analyzes 9 features including follower ratio, username entropy, account age, and bio length.
+            </div>
+            <div style="margin-bottom: 16px;">
+              <strong style="color: var(--text);">2. Blockchain Recording:</strong><br>
+              Profile data is hashed using SHA-256 and recorded immutably on Ethereum.
+            </div>
+            <div style="margin-bottom: 16px;">
+              <strong style="color: var(--text);">3. Verification:</strong><br>
+              Anyone can verify authenticity by comparing hashes with on-chain records.
+            </div>
+            <div class="alert alert-info">
+              <strong>Privacy First:</strong> Only SHA-256 hashes stored on-chain, never actual data.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000';
+    let lastProfileId = null;
+    let lastHash = null;
+
+    function initFeed() {
+      const posts = [
+        { author: "alice_crypto", time: "2 hours ago", content: "Just verified my profile! Got 98% real score 🎉", verified: true },
+        { author: "bob_dev", time: "5 hours ago", content: "Love the ML + blockchain combo!", verified: true },
+        { author: "charlie_tech", time: "1 day ago", content: "Tamper demo is fascinating!", verified: false }
+      ];
+
+      document.getElementById('feedContainer').innerHTML = posts.map(post => `
+        <div class="post-card">
+          <div class="post-header">
+            <div class="avatar">${post.author[0].toUpperCase()}</div>
+            <div>
+              <div style="font-weight: 600; font-size: 14px;">${post.author} ${post.verified ? '✅' : ''}</div>
+              <div style="font-size: 12px; color: var(--text-light);">${post.time}</div>
+            </div>
+          </div>
+          <div style="font-size: 14px; line-height: 1.6;">${post.content}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const btn = document.getElementById('issueBtn');
+      const resultDiv = document.getElementById('issueResult');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loading"></div> Processing...';
+      resultDiv.innerHTML = '';
+
+      const payload = {
+        username: document.getElementById('username').value,
+        followers: parseInt(document.getElementById('followers').value || 0),
+        following: parseInt(document.getElementById('following').value || 0),
+        posts: parseInt(document.getElementById('posts').value || 0),
+        age_days: parseInt(document.getElementById('age_days').value || 0),
+        bio: document.getElementById('bio').value,
+        has_avatar: document.getElementById('has_avatar').checked
+      };
+
+      try {
+        const response = await fetch(`${API_BASE}/issue`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          lastProfileId = data.id;
+          lastHash = data.hash;
+          document.getElementById('verifyId').value = data.id;
+
+          const isBlockchain = data.tx && data.tx !== null;
+          
+          resultDiv.innerHTML = `
+            <div class="result-box success">
+              <div class="prediction-badge ${data.prediction.label.toLowerCase()}">
+                ${data.prediction.label === 'Real' ? '✓' : '⚠'} ${data.prediction.label}
+              </div>
+              
+              <div style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                  <span>Confidence: ${(data.prediction.score * 100).toFixed(1)}%</span>
+                </div>
+                <div class="confidence-bar">
+                  <div class="confidence-fill" style="width: ${data.prediction.score * 100}%"></div>
+                </div>
+              </div>
+
+              <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">Top 3 Features:</div>
+              ${data.prediction.top_features.map((f, i) => `
+                <div style="margin: 6px 0; padding: 8px; background: white; border-radius: 6px; border: 1px solid var(--border);">
+                  <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <strong>${i + 1}. ${f.feature}</strong>
+                    <span>Value: ${f.value}</span>
+                  </div>
+                  <div style="height: 4px; background: var(--border); border-radius: 2px; margin-top: 4px;">
+                    <div style="width: ${f.importance * 100}%; height: 100%; background: var(--primary); border-radius: 2px;"></div>
+                  </div>
+                </div>
+              `).join('')}
+
+              <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                ${isBlockchain ? `
+                  <div style="font-size: 11px; color: var(--success);">✅ Blockchain: Recorded</div>
+                  <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">TX Hash: <span class="hash-display">${data.tx}</span></div>
+                ` : `
+                  <div style="font-size: 11px; color: var(--warning);">⚠️ Blockchain: ${data.blockchain_error || 'Not Connected'}</div>
+                  <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">Profile saved locally only</div>
+                `}
+                <div style="font-size: 11px; color: var(--text-light); margin-top: 8px;">
+                  Profile ID: <strong>${data.id}</strong> | Hash: <strong>${data.hash.substring(0, 20)}...</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `<div class="result-box error"><strong>Error:</strong> ${data.error}</div>`;
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="result-box error"><strong>Network Error</strong><br>Make sure Flask backend is running</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '✨ Issue & Record on Blockchain';
+      }
+    });
+
+    async function verifyProfile() {
+      const id = document.getElementById('verifyId').value;
+      if (!id) { alert('Please enter a profile ID'); return; }
+
+      const btn = document.getElementById('verifyBtn');
+      const resultDiv = document.getElementById('verifyResult');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loading"></div> Verifying...';
+      resultDiv.innerHTML = '';
+
+      try {
+        const response = await fetch(`${API_BASE}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.on_chain) {
+          resultDiv.innerHTML = `
+            <div class="result-box success">
+              <div class="status-badge on-chain" style="margin-bottom: 12px;">✓ Verified On-Chain</div>
+              <div style="font-size: 12px; margin-bottom: 8px;"><strong>Hash:</strong></div>
+              <div class="hash-display">${data.hash}</div>
+              
+              <div style="margin-top: 16px;">
+                <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">Events (${data.events.length}):</div>
+                <div class="timeline">
+                  ${data.events.map(event => `
+                    <div class="timeline-item">
+                      <div style="font-size: 11px; color: var(--text-light);">${new Date(event.timestamp * 1000).toLocaleString()}</div>
+                      <div style="font-size: 13px; font-weight: 500;">
+                        ${event.eventType === 1 ? '📝 Issue' : '❌ Revoke'} - ${event.note}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result-box error">
+              <div style="color: var(--danger); font-weight: 600;">⚠ Not Found On-Chain</div>
+              <div style="font-size: 11px; margin-top: 8px;">Hash may not match or was tampered</div>
+            </div>
+          `;
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="result-box error">Network Error</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔍 Verify on Blockchain';
+      }
+    }
+
+    async function tamperDemo() {
+      if (!lastProfileId) {
+        alert('Please issue a profile first');
+        return;
+      }
+
+      const btn = document.getElementById('tamperBtn');
+      const resultDiv = document.getElementById('verifyResult');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loading"></div> Tampering...';
+
+      try {
+        // Call the tamper endpoint
+        const response = await fetch(`${API_BASE}/tamper`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: lastProfileId })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.hash_mismatch) {
+          setTimeout(() => {
+            resultDiv.innerHTML = `
+              <div class="result-box error">
+                <div style="color: var(--danger); font-weight: 600; margin-bottom: 12px;">⚠️ HASH MISMATCH DETECTED!</div>
+                
+                <div style="background: rgba(239, 68, 68, 0.1); padding: 12px; border-radius: 8px; margin: 12px 0; border-left: 4px solid var(--danger);">
+                  <strong>Tampering Detected:</strong> Profile data was modified after blockchain recording
+                </div>
+                
+                <div style="font-size: 12px; margin: 16px 0;">
+                  <div style="margin-bottom: 12px;">
+                    <div style="font-size: 10px; color: var(--text-light); margin-bottom: 4px;">✅ Original Hash (On-Chain):</div>
+                    <div class="hash-display" style="background: rgba(16, 185, 129, 0.1); border-color: var(--success); color: var(--success); font-weight: 600;">${data.original_hash}</div>
+                  </div>
+                  
+                  <div>
+                    <div style="font-size: 10px; color: var(--text-light); margin-bottom: 4px;">❌ Tampered Hash (Modified Data):</div>
+                    <div class="hash-display" style="background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); font-weight: 600;">${data.tampered_hash}</div>
+                  </div>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 8px; border-left: 4px solid var(--warning); margin-top: 16px;">
+                  <div style="font-size: 11px; line-height: 1.6; color: var(--text);">
+                    <strong>🔍 What happened:</strong><br>
+                    Someone modified the <strong>${data.tampered_field}</strong> field from <strong>${data.original_value}</strong> to <strong>${data.tampered_value}</strong>. 
+                    This changes the SHA-256 hash completely. Since the original hash is immutably stored 
+                    on the blockchain, we can mathematically prove that tampering occurred!
+                    <br><br>
+                    <strong>Real-world scenario:</strong> If a user tries to edit their profile after verification, 
+                    the new hash won't match the blockchain record, exposing the fraud.
+                  </div>
+                </div>
+                
+                ${data.on_chain ? `
+                  <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                    <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Blockchain Events (${data.events.length}):</div>
+                    <div class="timeline">
+                      ${data.events.map(event => `
+                        <div class="timeline-item">
+                          <div style="font-size: 11px; color: var(--text-light);">${new Date(event.timestamp * 1000).toLocaleString()}</div>
+                          <div style="font-size: 13px; font-weight: 500;">
+                            ${event.eventType === 1 ? '📝 Issue' : '❌ Revoke'} - ${event.note}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }, 800);
+        } else {
+          resultDiv.innerHTML = `<div class="result-box error"><strong>Error:</strong> ${data.error || 'Tampering failed'}</div>`;
+        }
+      } catch (error) {
+        console.error('Tamper demo error:', error);
+        resultDiv.innerHTML = `<div class="result-box error"><strong>Network Error</strong><br>Make sure Flask backend is running in development mode</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '⚠️ Tamper Demo';
+      }
+    }
+
+    // Initialize
+    initFeed();
+  </script>
+</body>
+</html>
